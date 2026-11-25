@@ -1,0 +1,44 @@
+# ===== RAHASIA: jangan pernah diunggah =====
+.env
+*.pem
+*.ppk
+*.key
+kirim.json
+id_rsa*
+*token*.txt
+
+# ===== Data dan dataset (terlalu besar, simpan di laptop / Google Drive) =====
+dataset/
+dataset_bagi/
+foto_rak/
+potongan/
+hasil_latih/
+data/
+*.zip
+*.jpg
+*.jpeg
+*.png
+!docs/**/*.png
+
+# ===== Model (8,5 MB per versi; simpan di Google Drive atau GitHub Releases) =====
+*.tflite
+*.keras
+model/
+
+# ===== Lingkungan Python dan berkas otomatis =====
+venv/
+venv_tf/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# ===== Arsip dan cadangan lokal =====
+_arsip/
+*_sebelum_*
+*.bak
+
+# ===== Sistem operasi / editor =====
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/

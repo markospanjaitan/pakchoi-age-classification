@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rak Pakcoy</title>
+<style>
+:root{--hijau-tua:#24502f;--hijau:#2f7d4f;--krem:#f4f2ea;--putih:#fff;--teks:#1f2420;--redup:#6f756c;--garis:#e3e0d5;
+--amber-bg:#fdf6e3;--amber-br:#d9a441;--amber-tx:#7a5410}
+*{box-sizing:border-box}
+body{margin:0;background:var(--krem);color:var(--teks);line-height:1.55;font-size:14px;
+font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.bungkus{max-width:1080px;margin:0 auto;padding:0 20px}
+header{background:var(--hijau-tua);color:#fff;padding:18px 0}
+header h1{margin:0 0 2px;font-size:21px;font-weight:600}
+header p{margin:0;font-size:13px;opacity:.85}
+main{padding:18px 0 40px}
+.kartu{background:var(--putih);border:1px solid var(--garis);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+h2{font-size:16px;font-weight:600;margin:0 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+h2 small{font-size:12.5px;font-weight:400;color:var(--redup)}
+.status{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--garis);border-radius:20px;padding:5px 12px;font-size:13px;color:var(--redup)}
+.chip b{color:var(--teks);font-weight:600}
+.titik{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.t-ok{background:#2f9e5b}.t-warn{background:#d9a441}.t-bad{background:#c0453f}.t-off{background:#b9b7ae}
+.alarm{background:#fbecec;border-left:4px solid #c0453f;color:#8a2b26;padding:11px 14px;margin-bottom:14px;font-size:13.5px}
+.pita{background:var(--amber-bg);border-left:4px solid var(--amber-br);color:var(--amber-tx);padding:10px 14px;margin-bottom:14px;font-size:13px}
+.pita-abu{background:#f1f0ea;border-left:4px solid #b9b7ae;color:#555a52;padding:10px 14px;margin-bottom:14px;font-size:13px}
+b{font-weight:600}
+#panggung{position:relative;border-radius:8px;overflow:hidden;background:#222;line-height:0;min-height:120px}
+#panggung img{width:100%;display:block}
+#lapis{position:absolute;inset:0}
+.kotak{position:absolute;border:2px solid rgba(255,255,255,.85);border-radius:4px;cursor:pointer;background:transparent;padding:0}
+.kotak:hover,.kotak.aktif{border-color:#ffd54a;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+.kotak span{position:absolute;left:-2px;top:-2px;font-size:11px;font-weight:600;line-height:1;padding:3px 5px;border-radius:4px 0 4px 0;background:rgba(0,0,0,.7);color:#fff}
+.kotak.aktif span{background:#ffd54a;color:#222}
+.dua{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.dua{grid-template-columns:1fr}}
+.denah{display:grid;gap:6px}
+.sel{border-radius:7px;padding:9px 4px;text-align:center;cursor:pointer;border:2px solid transparent;background:#ecebe4;color:#555a52;font-size:13px;font-weight:600;font-family:inherit}
+.sel:hover,.sel.aktif{border-color:var(--teks)}
+.kecil{font-size:12.5px;color:var(--redup)}
+#detail{display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:480px){#detail{grid-template-columns:1fr}}
+#detail img.besar{width:170px;height:170px;border-radius:8px;border:1px solid var(--garis);background:#eee;display:block}
+.deret{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin-top:6px}
+.deret figure{margin:0;cursor:pointer}
+.deret img{width:100%;aspect-ratio:1;border-radius:6px;border:2px solid transparent;display:block;background:#eee}
+.deret figure.aktif img{border-color:var(--hijau)}
+.deret figcaption{font-size:11px;color:var(--redup);text-align:center;line-height:1.3;margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--redup);font-weight:500;padding:6px;border-bottom:1px solid var(--garis)}
+td{padding:6px;border-bottom:1px solid #f0eee6}
+tr.baris{cursor:pointer} tr.baris:hover td{background:#f7f6f0} tr.dilihat td{background:#e8f3ea}
+button.biasa{background:#fff;border:1px solid var(--garis);border-radius:6px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+button.biasa:hover{border-color:var(--hijau)}
+.tab{display:flex;gap:6px;margin-bottom:14px}
+.tab button{background:#fff;border:1px solid var(--garis);border-radius:8px;padding:8px 16px;font:inherit;font-size:14px;cursor:pointer;color:var(--teks)}
+.tab button[aria-selected=true]{background:var(--hijau);border-color:var(--hijau);color:#fff}
+input[type=text],input[type=password],input[type=time],input[type=date],input[type=datetime-local]{padding:7px 9px;border:1px solid var(--garis);border-radius:6px;font:inherit;font-size:14px}
+button.utama{background:var(--hijau);border:1px solid var(--hijau);color:#fff;border-radius:6px;padding:8px 16px;font:inherit;font-size:14px;cursor:pointer;font-weight:500}
+button.utama:disabled{opacity:.55;cursor:default}
+.barisan{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.jamitem{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--garis);border-radius:20px;padding:4px 6px 4px 12px;margin:0 6px 8px 0;font-size:14px;font-weight:600}
+.jamitem button{border:1px solid var(--garis);background:#fff;padding:2px 8px;font:inherit;font-size:12px;border-radius:12px;cursor:pointer}
+#pratinjau{width:100%;display:block;border-radius:8px;background:#222;min-height:160px}
+.st-berhasil{color:#1f7a45;font-weight:600}.st-gagal,.st-batal{color:#a33;font-weight:600}.st-menunggu,.st-diambil{color:var(--amber-tx);font-weight:600}
+.k1{--kw:#bfe3c4;--kt:#1f4a2a}.k2{--kw:#6fbf7e;--kt:#123a1d}.k3{--kw:#2f7d4f;--kt:#fff}.k4{--kw:#e08a2c;--kt:#fff}.kk{--kw:#b9b7ae;--kt:#333}
+.kotak.k1,.kotak.k2,.kotak.k3,.kotak.k4{border-color:var(--kw);border-width:3px}
+.kotak.k1 span,.kotak.k2 span,.kotak.k3 span,.kotak.k4 span{background:var(--kw);color:var(--kt)}
+.kotak.kk{border:2px dashed rgba(255,255,255,.6)}.kotak.kk span{background:rgba(80,80,80,.75)}
+.kotak.ragu{border-style:dashed}
+.sel.k1,.sel.k2,.sel.k3,.sel.k4,.sel.kk{background:var(--kw);color:var(--kt)}
+.sel small{display:block;font-size:10.5px;font-weight:500;opacity:.9}
+.ringkas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.ringkas span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:3px 10px;border-radius:14px;background:var(--kw);color:var(--kt)}
+.batang{display:grid;grid-template-columns:64px 1fr 44px;gap:6px;align-items:center;font-size:12px;margin:3px 0}
+.batang div{height:9px;border-radius:5px;background:#ecebe4;overflow:hidden}.batang i{display:block;height:100%;background:var(--kw)}
+.lencana{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12.5px;font-weight:600;background:var(--kw);color:var(--kt)}
+.deret figcaption .lencana{font-size:10.5px;padding:0 6px;margin-top:2px}
+.tanpa-gambar{min-height:200px;border-radius:8px;background:#ecebe4;color:var(--redup);display:flex;align-items:center;justify-content:center;font-size:13px;text-align:center;padding:20px}
+[hidden]{display:none!important}
+button.kecil-t{padding:3px 9px;font-size:12.5px;margin:0 4px 0 0}.unduh{white-space:nowrap}
+.angka{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.angka div{background:#f1f0ea;border-radius:8px;padding:10px 12px}
+.angka span{display:block;font-size:12px;color:var(--redup)}.angka b{font-size:20px}
+.g8{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.su{border-radius:7px;padding:6px 2px;text-align:center;font-size:12px;line-height:1.35;background:#ecebe4;color:#555a52;border:2px solid transparent;font-family:inherit}
+.su b{display:block;font-size:12.5px}
+.su.ok{background:#e3f2e7;color:#1f7a45}.su.salah{background:#fbecec;color:#a33}
+button.su{cursor:pointer}button.su.pilih{border-color:var(--teks)}
+.su.k1,.su.k2,.su.k3,.su.k4{background:var(--kw);color:var(--kt)}
+table.mat{width:auto;margin-top:12px}table.mat td,table.mat th{text-align:center;padding:4px 9px;border:1px solid var(--garis)}
+table.mat td.diag{background:#e3f2e7;font-weight:600}
+details.lanjut{margin:4px 0 0}
+details.lanjut summary{cursor:pointer;color:var(--hijau);font-size:14px;padding:10px 2px;font-weight:500}
+footer{text-align:center;font-size:12.5px;color:var(--redup);padding:4px 0 30px}
+</style>
+</head>
+<body>
+<header><div class="bungkus">
+  <h1>Rak Pakcoy</h1>
+  <p>Foto dari kamera Raspberry, dipotong per net pot di server.</p>
+</div></header>
+
+<main class="bungkus">
+  <div class="tab" role="tablist">
+    <button type="button" role="tab" id="t-dasbor" aria-selected="true" onclick="bukaTab('dasbor')">Dasbor</button>
+    <button type="button" role="tab" id="t-kamera" aria-selected="false" onclick="bukaTab('kamera')">Kamera</button>
+  </div>
+
+  <section id="p-dasbor">
+  <div class="status" id="status"><span class="chip">Memuat...</span></div>
+  <div id="alarm"></div>
+  <div id="pitaModel"></div>
+
+  <div id="kosongDasbor" class="kartu kosong" hidden>
+    <h2>Belum ada foto</h2>
+    <p class="kecil" style="margin:0">Hasil akan tampil di sini setelah Raspberry mengirim foto rak. Foto bisa diambil dari tab <b>Kamera</b>.</p>
+  </div>
+
+  <div id="isiDasbor">
+  <div class="kartu">
+    <h2><span id="judulFoto">Foto rak</span> <small id="ketFoto"></small></h2>
+    <div id="sumber"></div>
+    <div id="panggung"><img id="foto" alt="Foto rak hidroponik pakcoy"><div id="lapis"></div></div>
+    <p class="kecil" style="margin:8px 0 0">Klik kotak pot untuk melihat detailnya.</p>
+  </div>
+
+  <div class="dua">
+    <div class="kartu">
+      <h2>Denah rak</h2>
+      <div class="ringkas" id="ringkas"></div>
+      <div class="denah" id="denah"></div>
+    </div>
+    <div class="kartu">
+      <h2 id="judulPot">Pot</h2>
+      <div id="detail"><p class="kecil">Pilih pot.</p></div>
+    </div>
+  </div>
+
+  <div class="kartu">
+    <h2>Pengujian <small id="ketUji"></small></h2>
+    <div id="isiUji"><p class="kecil" style="margin:0">Memuat...</p></div>
+  </div>
+
+  <div class="kartu">
+    <h2>Riwayat foto <small id="ketRiwayat"></small></h2>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Waktu foto</th><th>Sesi</th><th>Pot terbaca</th><th>Kelas</th><th>Unduh</th></tr></thead>
+      <tbody id="riwayat"></tbody>
+    </table></div>
+    <p style="margin:10px 0 0"><button class="biasa" id="lebihBanyak" onclick="tambahRiwayat()">Tampilkan lebih banyak</button></p>
+  </div>
+  </div>
+  </section>
+
+  <section id="p-kamera" hidden>
+    <div id="k-masuk" class="kartu" hidden>
+      <h2>Masuk</h2>
+      <p class="kecil" style="margin:0 0 10px">Bagian kamera hanya untuk pengelola rak.</p>
+      <form class="barisan" onsubmit="masuk();return false">
+        <input type="password" id="sandi" placeholder="Kata sandi" autocomplete="current-password">
+        <button class="utama" type="submit">Masuk</button>
+        <span class="kecil" id="pesanMasuk"></span>
+      </form>
+    </div>
+
+    <div id="k-isi" hidden>
+      <div class="status" id="statusPi"></div>
+      <div id="alarmPi"></div>
+
+      <div class="dua">
+        <div class="kartu">
+          <h2>Pratinjau <small id="ketPratinjau"></small></h2>
+          <img id="pratinjau" alt="Pratinjau kamera Raspberry" hidden>
+          <div id="tanpaPratinjau" class="tanpa-gambar">Belum ada gambar dari kamera</div>
+        </div>
+        <div>
+          <div class="kartu">
+            <h2>Ambil foto</h2>
+            <div class="barisan">
+              <input type="text" id="sesiK" value="s05" style="width:90px" aria-label="Kode sesi" title="Kode sesi">
+              <button class="utama" id="tombolJepret" onclick="jepret()">Ambil foto</button>
+            </div>
+            <p class="kecil" id="pesanJepret" style="margin:8px 0 0">Isi kode sesi, lalu klik. Foto muncul di Dasbor ±30 detik kemudian.</p>
+          </div>
+          <div class="kartu">
+            <h2>Jadwal otomatis <small id="ketJadwal"></small></h2>
+            <div id="jadwalTunggu" class="kecil" hidden>Menunggu Raspberry tersambung untuk membaca jadwalnya.</div>
+            <div id="jadwalIsi">
+              <label class="barisan" style="margin-bottom:10px;cursor:pointer"><input type="checkbox" id="aktifK" style="width:18px;height:18px;accent-color:var(--hijau)" onchange="ubahJadwal()"> Jadwal aktif</label>
+              <div id="daftarJamK"></div>
+              <div class="barisan">
+                <input type="time" id="jamBaruK" value="07:00">
+                <button class="biasa" onclick="tambahJamK()">Tambah jam</button>
+                <button class="utama" onclick="simpanJadwalK()">Simpan</button>
+              </div>
+              <p class="kecil" id="pesanJadwal" style="margin:8px 0 0">Matikan jadwal saat sesi foto tanaman beli.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kartu">
+        <h2>Letak pot kamera <small id="ketAcuan"></small></h2>
+        <p class="kecil" style="margin:0 0 10px">Kalau kotak pot di Dasbor meleset (rak di luar, daun lebat, kamera dipindah), tandai letak 32 pot sekali untuk posisi kamera ini. Selama kamera tidak digeser, semua foto berikutnya memakai letak ini.</p>
+        <ol class="kecil" style="margin:0 0 10px;padding-left:18px;line-height:1.8">
+          <li><button class="biasa" onclick="unduhAsliTerbaru()">Unduh foto asli terbaru</button></li>
+          <li>Buka alat <b>Tandai Pot Manual</b>, muat foto itu, klik ke-32 pot, lalu simpan isi kotak hasilnya sebagai file <b>.json</b>.</li>
+          <li>Pilih file itu: <input type="file" id="berkasAcuan" accept=".json,.txt,application/json,text/plain"></li>
+          <li><button class="utama" onclick="pasangAcuan()">Pakai letak ini</button> &nbsp;Foto terbaru langsung diproses ulang.</li>
+        </ol>
+        <div class="barisan"><button class="biasa" onclick="lepasAcuan()">Kembali ke deteksi otomatis</button><span class="kecil" id="pesanAcuan"></span></div>
+      </div>
+
+      <div class="kartu">
+        <h2>Kunci jawaban (kelas asli tiap pot) <small id="ketTanam"></small></h2>
+        <p class="kecil" style="margin:0 0 10px">Pilih pot, lalu klik kelas aslinya. Pot tanpa kelas tidak ikut dinilai. Kalau tanaman sudah naik kelas, perbarui di sini sebelum foto pengujian diambil.</p>
+        <div class="barisan" style="margin-bottom:10px" id="pilihBaris"></div>
+        <div class="g8" id="gridTanam"></div>
+        <div class="barisan" style="margin-top:12px">
+          <button class="su k1" style="padding:8px 14px" onclick="simpanKunci('KELAS 1')"><b>KELAS 1</b></button>
+          <button class="su k2" style="padding:8px 14px" onclick="simpanKunci('KELAS 2')"><b>KELAS 2</b></button>
+          <button class="su k3" style="padding:8px 14px" onclick="simpanKunci('KELAS 3')"><b>KELAS 3</b></button>
+          <button class="su k4" style="padding:8px 14px" onclick="simpanKunci('KELAS 4')"><b>KELAS 4</b></button>
+          <button class="biasa" onclick="simpanKunci('')">Hapus kelas</button>
+          <span class="kecil" id="pesanTanam">Klik pot untuk memilih.</span>
+        </div>
+      </div>
+
+      <div class="kartu">
+        <h2>Unggah foto rak dari laptop</h2>
+        <p class="kecil" style="margin:0 0 10px">Foto rak penuh, tampak dari atas, ke-32 pot terlihat. Foto unggahan diproses seperti foto Raspberry, tetapi tidak dipakai sebagai acuan letak pot kamera Raspberry.</p>
+        <div class="barisan" style="margin-bottom:10px">
+          <input type="file" id="berkasUnggah" accept="image/jpeg,image/png" multiple onchange="pilihUnggah()">
+          <label class="kecil">Sesi <input type="text" id="sesiUnggah" value="unggah" style="width:100px"></label>
+        </div>
+        <div id="daftarUnggah"></div>
+        <details style="margin:8px 0">
+          <summary class="kecil" style="cursor:pointer">Pot tidak terbaca semua? Pakai file koordinat dari alat Tandai Pot (opsional)</summary>
+          <p class="kecil" style="margin:6px 0">Simpan isi kotak hasil Tandai Pot sebagai file .json, lalu pilih di sini. Berlaku untuk semua foto yang diunggah kali ini.</p>
+          <input type="file" id="koordUnggah" accept=".json,.txt,application/json,text/plain" onchange="bacaKoord()">
+          <span class="kecil" id="ketKoord"></span>
+        </details>
+        <div class="barisan">
+          <button class="utama" id="tombolUnggah" onclick="mulaiUnggah()">Unggah</button>
+          <span class="kecil" id="pesanUnggah"></span>
+        </div>
+      </div>
+
+      <details class="lanjut" id="lanjut">
+        <summary>Lainnya: kelola dan unduh foto, sampah, model, riwayat perintah</summary>
+        <div class="dua" style="margin-top:14px">
+          <div class="kartu">
+            <h2>Kelola foto <small id="jmlKelola"></small></h2>
+            <div class="barisan" style="margin-bottom:8px">
+              <label class="barisan kecil" style="cursor:pointer"><input type="checkbox" id="semuaKelola" onchange="pilihSemuaKelola(this.checked)"> Pilih semua</label>
+              <button class="biasa" id="tombolHapusK" style="color:#a33" onclick="hapusKelola()" disabled>Pindah ke Sampah</button>
+            </div>
+            <div class="barisan" style="margin-bottom:8px">
+              <button class="biasa aksiK" onclick="unduhK('asli')" disabled>Unduh foto asli (zip)</button>
+              <button class="biasa aksiK" onclick="unduhK('potongan')" disabled>Unduh potongan (zip)</button>
+              <button class="biasa aksiK" onclick="prosesUlangK()" disabled>Proses ulang</button>
+            </div>
+            <div style="max-height:300px;overflow:auto"><table><tbody id="daftarKelola"></tbody></table></div>
+            <p class="kecil" id="pesanKelola" style="margin:8px 0 0">Foto di Raspberry ikut dipindah ke Sampah.</p>
+          </div>
+          <div class="kartu">
+            <h2>Sampah <small id="jmlSampahK"></small></h2>
+            <div class="barisan" style="margin-bottom:8px">
+              <button class="biasa" id="tombolPulihK" onclick="pulihkanK()" disabled>Kembalikan</button>
+              <button class="biasa" style="color:#a33" onclick="kosongkanK()">Kosongkan</button>
+            </div>
+            <div style="max-height:300px;overflow:auto"><table><tbody id="daftarSampahK"></tbody></table></div>
+            <p class="kecil" id="pesanSampahK" style="margin:8px 0 0">Kosongkan = hapus permanen di VPS.</p>
+          </div>
+        </div>
+        <div class="kartu">
+          <h2>Model klasifikasi</h2>
+          <div id="infoModelK" class="kecil" style="margin-bottom:10px">Memuat...</div>
+          <div class="barisan">
+            <button class="biasa" id="tombolUlang" onclick="klasifikasiUlang()">Klasifikasi ulang 20 foto terakhir</button>
+            <span class="kecil" id="pesanUlang"></span>
+          </div>
+        </div>
+        <div class="kartu">
+          <h2>Perintah terakhir</h2>
+          <div style="overflow-x:auto"><table>
+            <thead><tr><th>Dibuat</th><th>Perintah</th><th>Status</th><th>Keterangan</th></tr></thead>
+            <tbody id="perintah"></tbody>
+          </table></div>
+        </div>
+      </details>
+      <p class="kecil" style="text-align:right;margin:4px 0 0"><a href="#" onclick="keluar();return false">Keluar</a></p>
+    </div>
+  </section>
+</main>
+<footer>Halaman diperbarui otomatis tiap menit.</footer>
+
+<script>
+const API = "/api/rak";
+let riwayat = [], nRiwayat = 30, dilihat = null, data = null, potAktif = null, ikutiTerbaru = true;
+
+const BULAN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+function tgl(iso){ const d = new Date(iso); return d.getDate() + " " + BULAN[d.getMonth()] + " " + String(d.getHours()).padStart(2,"0") + "." + String(d.getMinutes()).padStart(2,"0"); }
+function lalu(detik){
+  if (detik < 90) return "baru saja";
+  const m = Math.round(detik / 60); if (m < 60) return m + " menit lalu";
+  const j = Math.round(detik / 3600); if (j < 48) return j + " jam lalu";
+  return Math.round(detik / 86400) + " hari lalu";
+}
+const KET_SUMBER = {
+  "baru": "dicari dari foto ini",
+  "acuan": "dari foto lengkap terakhir",
+  "sebagian": "sebagian saja",
+  "tidak ada": "tidak ditemukan"
+};
+async function ambil(jalur){ const r = await fetch(API + jalur, {cache: "no-store"}); if (!r.ok) throw new Error(r.status); return r.json(); }
+
+let infoModel = null;
+const NO_KELAS = {"KELAS 1": 1, "KELAS 2": 2, "KELAS 3": 3, "KELAS 4": 4};
+const AMBANG_RAGU = 0.6;
+function kelasCss(h){ return !h ? "" : h.kosong ? "kk" : "k" + NO_KELAS[h.kelas]; }
+function pendek(h){ return !h ? "" : h.kosong ? "kosong" : "K" + NO_KELAS[h.kelas] + " " + Math.round(100 * h.keyakinan) + "%"; }
+function chipModel(m){
+  infoModel = m;
+  const pm = document.getElementById("pitaModel");
+  if (!m || !m.ada){
+    pm.innerHTML = '<div class="pita-abu"><b>Kelas umur belum tampil.</b> Model belum aktif' + (m && m.galat ? ' (' + m.galat + ')' : '') + '. Halaman ini menampilkan foto, letak pot, dan potongan tiap pot.</div>';
+    return '<span class="chip"><span class="titik t-off"></span>Model <b>belum aktif</b></span>';
+  }
+  pm.innerHTML = m.final ? "" : '<div class="pita"><b>' + m.label + '.</b> Hasil kelas di halaman ini masih uji coba alur, belum hasil akhir penelitian.</div>';
+  return '<span class="chip"><span class="titik ' + (m.final ? "t-ok" : "t-warn") + '"></span>Model <b>' + m.label + '</b> (' + m.versi + ')</span>';
+}
+
+function tulisStatus(s){
+  const el = document.getElementById("status"), al = document.getElementById("alarm");
+  if (!s.terbaru){
+    el.innerHTML = '<span class="chip"><span class="titik t-off"></span>Belum ada foto yang masuk</span>';
+    al.innerHTML = "";
+    return;
+  }
+  const u = s.umur_detik, t = s.terbaru;
+  const warna = u <= 6*3600 ? "t-ok" : u <= 24*3600 ? "t-warn" : "t-bad";
+  const wPot = t.pot_terbaca === t.pot_harap || t.sumber === "manual" ? "t-ok" : t.sumber === "acuan" ? "t-warn" : "t-bad";
+  el.innerHTML =
+    '<span class="chip"><span class="titik ' + warna + '"></span>Foto terakhir <b>' + tgl(t.waktu) + '</b> (' + lalu(u) + ')</span>' +
+    '<span class="chip"><span class="titik ' + wPot + '"></span>Pot terbaca <b>' + t.pot_terbaca + '/' + t.pot_harap + '</b></span>' +
+    chipModel(s.model);
+  al.innerHTML = u > 24*3600
+    ? '<div class="alarm"><b>Tidak ada foto baru sejak ' + lalu(u) + '.</b> Periksa apakah Raspberry menyala, kamera tercolok, dan internet tersambung.</div>'
+    : "";
+}
+
+function tulisFoto(){
+  const d = data;
+  document.getElementById("judulFoto").textContent = ikutiTerbaru ? "Foto terbaru" : "Foto lama";
+  document.getElementById("ketFoto").innerHTML = tgl(d.waktu) + " · sesi " + d.sesi +
+    (ikutiTerbaru ? "" : ' · <a href="#" onclick="lihatTerbaru();return false">kembali ke terbaru</a>') +
+    ' ' + tautanUnduh(d.nama);
+  const sb = document.getElementById("sumber");
+  if (d.sumber === "acuan")
+    sb.innerHTML = '<div class="pita">Hanya <b>' + d.pot_terbaca + ' dari ' + d.pot_harap + '</b> pot terlihat jelas (mungkin tertutup daun). Letak pot diambil dari foto lengkap terakhir. Kalau kotaknya meleset, tandai letak pot di tab <b>Kamera → Letak pot kamera</b>.</div>';
+  else if (d.sumber === "sebagian" && d.pot_terbaca > d.pot_harap)
+    sb.innerHTML = '<div class="pita">Terbaca <b>' + d.pot_terbaca + '</b> benda mirip pot, padahal seharusnya ' + d.pot_harap + '. Ada yang salah baca, jadi <b>nomor pot bisa salah</b>. ' + (d.unggahan ? 'Unggah ulang dengan file koordinat dari Tandai Pot.' : 'Tandai letak pot di tab <b>Kamera → Letak pot kamera</b>.') + '</div>';
+  else if (d.sumber === "sebagian" && d.unggahan)
+    sb.innerHTML = '<div class="pita">Hanya <b>' + d.pot_terbaca + ' dari ' + d.pot_harap + '</b> pot terbaca, jadi nomor pot bisa salah. Unggah ulang dengan file koordinat dari Tandai Pot.</div>';
+  else if (d.sumber === "sebagian")
+    sb.innerHTML = '<div class="pita">Hanya <b>' + d.pot_terbaca + ' dari ' + d.pot_harap + '</b> pot ditemukan. Nomor pot bisa bergeser. Tandai letak pot di tab <b>Kamera → Letak pot kamera</b>.</div>';
+  else if (d.sumber === "manual" && !d.unggahan)
+    sb.innerHTML = '<div class="pita-abu">Letak pot memakai <b>tanda manual</b> (Tandai Pot) untuk posisi kamera ini.</div>';
+  else if (d.sumber === "tidak ada")
+    sb.innerHTML = '<div class="alarm">Tidak ada net pot yang ditemukan di foto ini. Foto terlalu gelap, atau kamera bergeser jauh?</div>';
+  else sb.innerHTML = "";
+  if (d.unggahan) sb.innerHTML = '<div class="pita-abu">Foto ini <b>diunggah dari laptop</b>' + (d.sumber === "manual" ? ", letak pot dari file koordinat Tandai Pot" : "") + '.</div>' + (d.sumber === "acuan" ? "" : sb.innerHTML);
+
+  const img = document.getElementById("foto");
+  img.src = API + "/foto/" + encodeURIComponent(d.nama);
+  const lapis = document.getElementById("lapis");
+  const hasil = {}; (d.hasil || []).forEach(h => hasil[h.no] = h);
+  lapis.innerHTML = d.pot.map(p => {
+    const kiri = Math.max(0, p.x) / d.lebar * 100, atas = Math.max(0, p.y) / d.tinggi * 100;
+    const lb = Math.min(p.sisi, d.lebar - Math.max(0, p.x)) / d.lebar * 100;
+    const tg = Math.min(p.sisi, d.tinggi - Math.max(0, p.y)) / d.tinggi * 100;
+    const h = hasil[p.no], ragu = h && !h.kosong && h.keyakinan < AMBANG_RAGU;
+    return '<button class="kotak ' + kelasCss(h) + (ragu ? ' ragu' : '') + (p.no === potAktif ? ' aktif' : '') + '" data-no="' + p.no + '" style="left:' + kiri + '%;top:' + atas + '%;width:' + lb + '%;height:' + tg + '%" aria-label="Pot ' + p.no + '"><span>' + String(p.no).padStart(2,"0") + (h ? ' · ' + pendek(h) + (ragu ? ' ?' : '') : '') + '</span></button>';
+  }).join("");
+  const hitung = {};
+  (d.hasil || []).forEach(h => { const k = h.kosong ? "kosong" : h.kelas; hitung[k] = (hitung[k] || 0) + 1; });
+  document.getElementById("ringkas").innerHTML = (d.hasil && d.hasil.length)
+    ? ["KELAS 1","KELAS 2","KELAS 3","KELAS 4"].map(k => '<span class="k' + NO_KELAS[k] + '">' + k + ': <b>' + (hitung[k] || 0) + '</b></span>').join("") +
+      '<span class="kk">kosong: <b>' + (hitung.kosong || 0) + '</b></span>'
+    : '<span class="kk">Foto ini belum diklasifikasi</span>';
+  lapis.querySelectorAll(".kotak").forEach(k => k.onclick = () => pilihPot(+k.dataset.no));
+
+  // denah: satu baris rak = satu baris denah
+  const baris = {};
+  d.pot.forEach(p => (baris[p.baris] = baris[p.baris] || []).push(p));
+  const kolom = Math.max(1, ...Object.values(baris).map(b => b.length));
+  const den = document.getElementById("denah");
+  den.style.gridTemplateColumns = "repeat(" + kolom + ", minmax(0,1fr))";
+  den.innerHTML = Object.keys(baris).sort((a,b) => a-b).map(k => {
+    const isi = baris[k].map(p => '<button class="sel ' + kelasCss(hasil[p.no]) + (p.no === potAktif ? ' aktif' : '') + '" data-no="' + p.no + '">' + String(p.no).padStart(2,"0") + (hasil[p.no] ? '<small>' + pendek(hasil[p.no]) + '</small>' : '') + '</button>');
+    while (isi.length < kolom) isi.push('<span></span>');
+    return isi.join("");
+  }).join("") || '<p class="kecil">Tidak ada pot.</p>';
+  den.querySelectorAll(".sel").forEach(k => k.onclick = () => pilihPot(+k.dataset.no));
+  if (potAktif && !d.pot.some(p => p.no === potAktif)) potAktif = null;
+  if (!potAktif && d.pot.length) potAktif = d.pot[0].no;
+  tulisDetail();
+  tulisUji();
+}
+
+function pilihPot(no){
+  potAktif = no;
+  document.querySelectorAll(".kotak,.sel").forEach(k => k.classList.toggle("aktif", +k.dataset.no === no));
+  tulisDetail();
+}
+
+function tulisDetail(){
+  const det = document.getElementById("detail"), d = data;
+  if (!d || !potAktif){ det.innerHTML = '<p class="kecil">Pilih pot.</p>'; return; }
+  const p = d.pot.find(x => x.no === potAktif);
+  document.getElementById("judulPot").textContent = "Pot " + String(potAktif).padStart(2,"0") + (p ? " · baris " + p.baris : "");
+  // potongan pot yang sama dari foto-foto sebelumnya, untuk melihat pertumbuhan
+  const deret = riwayat.filter(r => r.sumber !== "tidak ada" && r.pot_terbaca > 0).slice(0, 12);
+  det.innerHTML =
+    '<div><img class="besar" src="' + API + '/pot/' + encodeURIComponent(d.nama) + '/' + potAktif + '" alt="Potongan pot ' + potAktif + '">' +
+    '<p class="kecil" style="margin:6px 0 0">' + tgl(d.waktu) + '</p></div>' +
+    '<div>' + tulisKelasPot(potAktif) +
+    '<b style="font-size:13px">Pot ini di foto-foto terakhir</b>' +
+    '<div class="deret">' + deret.map(r =>
+      '<figure class="' + (r.nama === d.nama ? 'aktif' : '') + '" data-nama="' + r.nama + '"><img loading="lazy" src="' + API + '/pot/' + encodeURIComponent(r.nama) + '/' + potAktif + '" alt=""><figcaption>' + tgl(r.waktu) + '<br><span class="lencana" data-kls="' + r.nama + '"></span></figcaption></figure>'
+    ).join("") + '</div>' +
+    '</div>';
+  det.querySelectorAll("figure").forEach(f => f.onclick = () => lihat(f.dataset.nama));
+  const no = potAktif;
+  ambil("/riwayat_pot/" + no + "?n=12").then(rs => {
+    if (no !== potAktif) return;
+    rs.forEach(r => {
+      const el = det.querySelector('[data-kls="' + r.nama + '"]');
+      if (el && r.kelas !== null || el && r.kosong) { el.className = "lencana " + kelasCss(r); el.textContent = pendek(r); }
+    });
+  }).catch(() => {});
+}
+
+function tulisKelasPot(no){
+  const h = (data.hasil || []).find(x => x.no === no);
+  if (!h) return '<p style="margin:0 0 8px"><b>Kelas umur:</b> <span class="kecil">' + (infoModel && infoModel.ada ? "foto ini belum diklasifikasi" : "model belum aktif") + '</span></p>';
+  if (h.kosong) return '<p style="margin:0 0 8px"><b>Kelas umur:</b> <span class="lencana kk">kosong</span></p><p class="kecil" style="margin:0 0 10px">Hampir tidak ada warna hijau di tengah potongan (' + (100 * h.hijau).toFixed(1) + '%), jadi tidak diklasifikasi.</p>';
+  const ragu = h.keyakinan < AMBANG_RAGU;
+  return '<p style="margin:0 0 6px"><b>Kelas umur:</b> <span class="lencana ' + kelasCss(h) + '">' + h.kelas + '</span> <span class="kecil">keyakinan ' + Math.round(100 * h.keyakinan) + '%' + (ragu ? ' (ragu-ragu)' : '') + '</span></p>' +
+    (h.peluang || []).map((v, i) => '<div class="batang k' + (i + 1) + '"><span>KELAS ' + (i + 1) + '</span><div><i style="width:' + (100 * v).toFixed(1) + '%"></i></div><span>' + Math.round(100 * v) + '%</span></div>').join("") +
+    '<p class="kecil" style="margin:6px 0 10px">' + (h.versi_model || "") + '</p>';
+}
+
+// ================= pengujian =================
+const NOK = k => k === "kosong" ? "kosong" : k ? "K" + NO_KELAS[k] : "-";
+function tglPendek(t){ if (!t) return ""; const [y, m, d] = t.split("-"); return +d + " " + BULAN[+m - 1]; }
+function persen(x){ return (100 * x).toFixed(1).replace(".", ",") + "%"; }
+
+async function tulisUji(){
+  const el = document.getElementById("isiUji"), d = data;
+  if (!d){ el.innerHTML = ""; return; }
+  const nama = d.nama;
+  let u;
+  try { u = await ambil("/uji/" + encodeURIComponent(nama)); } catch(e){ return; }
+  if (!data || data.nama !== nama) return;
+  document.getElementById("ketUji").textContent = "foto " + tgl(u.waktu);
+  if (!u.ada_kunci){
+    el.innerHTML = '<p class="kecil" style="margin:0">Belum ada kunci jawaban. Isi kelas asli tiap pot di tab <b>Kamera → Kunci jawaban</b>, lalu hasil benar/salah dan akurasi tampil di sini.</p>';
+    return;
+  }
+  const kol = 8;
+  const sel = u.pot.map(p => {
+    const no = String(p.no).padStart(2, "0");
+    if (!p.asli) return '<div class="su"><b>' + no + '</b>' + "tanpa kunci" + '</div>';
+    if (!p.tebak) return '<div class="su"><b>' + no + '</b>asli ' + NOK(p.asli) + '<br>belum dinilai</div>';
+    return '<div class="su ' + (p.benar ? "ok" : "salah") + '" title="' + (p.hst != null ? 'HST ' + p.hst + ' · ' : '') + 'keyakinan ' + (p.keyakinan != null ? Math.round(100 * p.keyakinan) + "%" : "-") + '"><b>' + no + ' ' + (p.benar ? "✓" : "✗") + '</b>' + NOK(p.tebak) + ' / ' + NOK(p.asli) + '</div>';
+  }).join("");
+  const mat = '<table class="mat"><tr><th>asli \\ tebakan</th>' + u.kelas.map(k => '<th>' + NOK(k) + '</th>').join("") + '<th>kosong</th></tr>' +
+    u.matriks.map((b, i) => '<tr><th>' + NOK(u.kelas[i]) + '</th>' + b.map((x, j) => '<td' + (i === j ? ' class="diag"' : '') + '>' + x + '</td>').join("") + '</tr>').join("") + '</table>';
+  el.innerHTML = (u.dinilai
+      ? '<div class="angka"><div><span>Akurasi</span><b>' + persen(u.akurasi) + '</b></div>' +
+        '<div><span>Benar</span><b>' + u.benar + ' / ' + u.dinilai + '</b></div>' +
+        '<div><span>Selisih paling 1 kelas</span><b>' + persen(u.akurasi_dekat) + '</b></div></div>'
+      : '<p class="kecil">Belum ada pot yang bisa dinilai di foto ini (pot yang punya kunci jawaban belum diklasifikasi).</p>') +
+    '<div class="g8" style="grid-template-columns:repeat(' + kol + ',minmax(0,1fr))">' + sel + '</div>' +
+    '<p class="kecil" style="margin:8px 0 0">Tiap kotak: tebakan / asli. Hijau = benar, merah = salah, abu-abu = tidak dinilai.</p>' +
+    '<details style="margin-top:6px"><summary class="kecil" style="cursor:pointer">Matriks kebingungan</summary>' + mat + '</details>' +
+    '<p style="margin:12px 0 0"><a class="biasa" style="text-decoration:none;color:inherit;display:inline-block;border:1px solid var(--garis);border-radius:6px;padding:6px 12px;background:#fff" href="' + API + '/uji_csv/' + encodeURIComponent(nama) + '" download>Unduh hasil (CSV/Excel)</a></p>';
+}
+
+let kunciKelas = {}, pilihTanam = new Set(), jmlPot = 32;
+async function muatTanam(){
+  try { const t = await ambil("/tanam"); kunciKelas = t.kelas || {}; jmlPot = t.jumlah_pot; } catch(e){ return; }
+  const pb = document.getElementById("pilihBaris");
+  let tombol = '<span class="kecil">Pilih cepat:</span>';
+  for (let b = 0; b * 8 < jmlPot; b++) tombol += '<button class="biasa" onclick="pilihRentang(' + (b * 8 + 1) + ',' + Math.min(jmlPot, b * 8 + 8) + ')">Baris ' + (b + 1) + '</button>';
+  pb.innerHTML = tombol + '<button class="biasa" onclick="pilihRentang(1,' + jmlPot + ')">Semua</button><button class="biasa" onclick="pilihTanam.clear();gambarTanam()">Batal pilih</button>';
+  gambarTanam();
+}
+function pilihRentang(a, b){
+  const semua = [...Array(b - a + 1).keys()].every(i => pilihTanam.has(a + i));
+  for (let n = a; n <= b; n++) semua ? pilihTanam.delete(n) : pilihTanam.add(n);
+  gambarTanam();
+}
+function gambarTanam(){
+  document.getElementById("ketTanam").textContent = Object.keys(kunciKelas).length + " dari " + jmlPot + " pot terisi";
+  let h = "";
+  for (let no = 1; no <= jmlPot; no++){
+    const k = kunciKelas[no];
+    h += '<button class="su' + (k ? " k" + NO_KELAS[k] : "") + (pilihTanam.has(no) ? " pilih" : "") + '" data-no="' + no + '"><b>' + String(no).padStart(2, "0") + '</b>' + (k ? "K" + NO_KELAS[k] : "–") + '</button>';
+  }
+  const g = document.getElementById("gridTanam");
+  g.innerHTML = h;
+  g.querySelectorAll("button").forEach(b => b.onclick = () => {
+    const no = +b.dataset.no; pilihTanam.has(no) ? pilihTanam.delete(no) : pilihTanam.add(no); gambarTanam();
+  });
+  document.getElementById("pesanTanam").textContent = pilihTanam.size ? pilihTanam.size + " pot dipilih." : "Klik pot untuk memilih.";
+}
+async function simpanKunci(k){
+  const pesan = document.getElementById("pesanTanam");
+  if (!pilihTanam.size){ pesan.textContent = "Pilih pot dulu."; return; }
+  const isi = {}; pilihTanam.forEach(no => isi[no] = k || null);
+  const {kode, j} = await kirimJson("/tanam", {kelas: isi});
+  if (kode === 401){ cekMasuk(); return; }
+  if (kode !== 200){ pesan.textContent = j.galat || ("gagal (" + kode + ")"); return; }
+  kunciKelas = j.kelas; const n = pilihTanam.size; pilihTanam.clear(); gambarTanam();
+  pesan.textContent = n + " pot " + (k ? "diisi " + k : "dihapus kelasnya") + ".";
+}
+
+// ================= unggah foto dari laptop =================
+let koordUnggah = null;
+function waktuDariBerkas(f){
+  const m = f.name.match(/(\d{4}-\d{2}-\d{2})_(\d{2})(\d{2})(\d{2})?/);
+  if (m) return m[1] + "T" + m[2] + ":" + m[3];
+  const d = new Date(f.lastModified), z = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + "T" + z(d.getHours()) + ":" + z(d.getMinutes());
+}
+function pilihUnggah(){
+  const fs = [...document.getElementById("berkasUnggah").files];
+  const m = fs.length && fs[0].name.match(/^rak_([A-Za-z0-9-]+)_\d{4}-/);
+  if (m) document.getElementById("sesiUnggah").value = m[1];
+  document.getElementById("daftarUnggah").innerHTML = fs.length ? '<table><thead><tr><th>Berkas</th><th>Waktu foto</th><th>Hasil</th></tr></thead><tbody>' +
+    fs.map((f, i) => '<tr><td class="kecil">' + f.name.replace(/[<>&]/g, "") + ' (' + (f.size / 1048576).toFixed(1) + ' MB)</td><td><input type="datetime-local" id="wU' + i + '" value="' + waktuDariBerkas(f) + '"></td><td class="kecil" id="hU' + i + '">belum</td></tr>').join("") +
+    '</tbody></table><p class="kecil" style="margin:6px 0 0">Periksa waktu fotonya: HST dan kelas asli di Pengujian dihitung dari tanggal ini.</p>' : "";
+  document.getElementById("pesanUnggah").textContent = "";
+}
+async function bacaKoord(){
+  const f = document.getElementById("koordUnggah").files[0], ket = document.getElementById("ketKoord");
+  koordUnggah = null; ket.textContent = "";
+  if (!f) return;
+  try {
+    const k = JSON.parse(await f.text());
+    if (!k.lebar || !k.tinggi || !Array.isArray(k.pot) || k.pot.length !== 32) throw new Error("harus berisi 32 pot");
+    const pot = k.pot.slice().sort((a, b) => a.no - b.no);
+    koordUnggah = k.lebar + "," + k.tinggi + "|" + pot.map(p => [p.x, p.y, p.sisi, p.baris].map(v => Math.round(v)).join(",")).join("|");
+    ket.textContent = "File koordinat terbaca: " + pot.length + " pot.";
+  } catch(e){ ket.textContent = "File tidak bisa dipakai: " + e.message; }
+}
+async function mulaiUnggah(){
+  const fs = [...document.getElementById("berkasUnggah").files], pesan = document.getElementById("pesanUnggah");
+  if (!fs.length){ pesan.textContent = "Pilih foto dulu."; return; }
+  const tombol = document.getElementById("tombolUnggah"); tombol.disabled = true;
+  let ok = 0, terakhir = null;
+  for (let i = 0; i < fs.length; i++){
+    const w = document.getElementById("wU" + i).value, h = document.getElementById("hU" + i);
+    if (!w){ h.textContent = "isi waktu dulu"; continue; }
+    h.textContent = "mengirim dan memproses...";
+    pesan.textContent = "Foto " + (i + 1) + " dari " + fs.length + "...";
+    const kepala = {"X-Sesi": document.getElementById("sesiUnggah").value, "X-Waktu": w, "Content-Type": "application/octet-stream"};
+    if (koordUnggah) kepala["X-Koordinat"] = koordUnggah;
+    try {
+      const r = await fetch(API + "/unggah", {method: "POST", headers: kepala, body: fs[i], credentials: "same-origin"});
+      let j = {}; try { j = await r.json(); } catch(e){}
+      if (r.status === 401){ cekMasuk(); break; }
+      if (r.status === 413){ h.textContent = "gagal: file terlalu besar untuk server"; continue; }
+      if (!r.ok){ h.textContent = "gagal: " + (j.galat || r.status); continue; }
+      ok++; terakhir = j.nama;
+      h.innerHTML = 'masuk, pot terbaca <b>' + j.pot_terbaca + '/' + j.pot_harap + '</b>' + (j.sumber === "manual" ? " (letak dari file koordinat)" : j.sumber === "baru" ? "" : ' <span style="color:#a33">– letak pot belum lengkap, pakai file koordinat Tandai Pot</span>') +
+        ' · <a href="#" onclick="lihatUnggahan(\'' + j.nama + '\');return false">lihat</a>';
+    } catch(e){ h.textContent = "gagal: " + e.message; }
+  }
+  tombol.disabled = false;
+  pesan.textContent = ok + " dari " + fs.length + " foto masuk.";
+  if (ok) muatKelola();
+}
+async function lihatUnggahan(nama){
+  bukaTab("dasbor");
+  await segarkan();
+  lihat(nama);
+}
+
+function ringkasPendek(rk){
+  if (!rk || !Object.keys(rk).length) return "-";
+  return ["KELAS 1","KELAS 2","KELAS 3","KELAS 4"].filter(k => rk[k]).map(k => "K" + NO_KELAS[k] + ":" + rk[k]).concat(rk.kosong ? ["kosong:" + rk.kosong] : []).join(" · ");
+}
+
+let sudahMasuk = false;
+function tautanUnduh(nama){
+  const n = encodeURIComponent(nama);
+  return '<span class="unduh"><button class="biasa kecil-t" onclick="event.stopPropagation();unduh(\'/asli/' + n + '\')">⬇ Foto</button>' +
+         '<button class="biasa kecil-t" onclick="event.stopPropagation();unduh(\'/unduh_zip?jenis=potongan&nama=' + n + '\')">⬇ Potongan</button></span>';
+}
+function unduh(jalur){
+  if (!sudahMasuk){ bukaTab("kamera"); return; }
+  window.location.href = API + jalur;
+}
+function tulisRiwayat(){
+  document.getElementById("ketRiwayat").textContent = riwayat.length + " foto terakhir";
+  document.getElementById("riwayat").innerHTML = riwayat.map(r =>
+    '<tr class="baris' + (data && r.nama === data.nama ? ' dilihat' : '') + '" data-nama="' + r.nama + '"><td>' + tgl(r.waktu) + '</td><td>' + r.sesi + (r.unggahan ? ' <span class="kecil">(laptop)</span>' : '') + '</td><td>' +
+    r.pot_terbaca + '/' + r.pot_harap + '</td><td class="kecil">' + ringkasPendek(r.ringkas) + '</td><td class="kecil">' + tautanUnduh(r.nama) + '</td></tr>'
+  ).join("") || '<tr><td colspan="5" class="kecil">Belum ada foto.</td></tr>';
+  document.querySelectorAll("tr.baris").forEach(t => t.onclick = () => lihat(t.dataset.nama));
+  document.getElementById("lebihBanyak").hidden = riwayat.length < nRiwayat;
+}
+
+async function lihat(nama){
+  const terbaru = riwayat.length && riwayat[0].nama === nama;
+  ikutiTerbaru = terbaru;
+  // /terbaru berisi letak pot; untuk foto lama, letak pot diminta lewat riwayat lengkap
+  data = terbaru ? await ambil("/terbaru") : await ambil("/data/" + encodeURIComponent(nama));
+  tulisFoto(); tulisRiwayat();
+  document.getElementById("panggung").scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+function lihatTerbaru(){ if (riwayat.length) lihat(riwayat[0].nama); }
+function tambahRiwayat(){ nRiwayat += 60; segarkan(); }
+
+async function segarkan(){
+  try {
+    const s = await ambil("/status");
+    tulisStatus(s);
+    riwayat = await ambil("/riwayat?n=" + nRiwayat);
+    document.getElementById("kosongDasbor").hidden = !!s.terbaru;
+    document.getElementById("isiDasbor").hidden = !s.terbaru;
+    if (!s.terbaru) {
+      data = null;
+      document.getElementById("foto").removeAttribute("src");
+      document.getElementById("lapis").innerHTML = ""; document.getElementById("denah").innerHTML = "";
+      document.getElementById("detail").innerHTML = '<p class="kecil">Belum ada foto.</p>';
+    } else if ((ikutiTerbaru || !data) && (!data || data.nama !== s.terbaru.nama)) {
+      data = await ambil("/terbaru"); ikutiTerbaru = true; tulisFoto();
+    } else if (data){ tulisDetail(); tulisUji(); }
+    tulisRiwayat();
+  } catch(e){
+    document.getElementById("status").innerHTML = '<span class="chip"><span class="titik t-bad"></span>Server tidak menjawab (' + e.message + ')</span>';
+  }
+}
+segarkan();
+setInterval(segarkan, 60000);
+
+// ================= tab Kamera =================
+let tab = "dasbor", jamK = [], jadwalDiubah = false, idTerakhirBerhasil = 0, putaranKamera = null;
+
+function bukaTab(n){
+  tab = n;
+  ["dasbor","kamera"].forEach(t => {
+    document.getElementById("p-" + t).hidden = (t !== n);
+    document.getElementById("t-" + t).setAttribute("aria-selected", t === n);
+  });
+  clearTimeout(putaranKamera);
+  if (n === "kamera") cekMasuk(); else segarkan();
+  try { history.replaceState(null, "", n === "kamera" ? "#kamera" : location.pathname); } catch(e){}
+}
+
+async function kirimJson(jalur, isi){
+  const r = await fetch(API + jalur, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(isi || {}), credentials: "same-origin"});
+  let j = {}; try { j = await r.json(); } catch(e){}
+  return {kode: r.status, j};
+}
+
+async function cekMasuk(){
+  const s = await ambil("/saya");
+  sudahMasuk = !!s.masuk;
+  if (data) tulisFoto();
+  tulisRiwayat();
+  document.getElementById("k-masuk").hidden = s.masuk;
+  document.getElementById("k-isi").hidden = !s.masuk;
+  if (!s.sandi_diatur) document.getElementById("pesanMasuk").textContent = "Kata sandi belum diatur di server (RAK_SANDI).";
+  if (s.masuk){ putarKamera(true); muatKelola(); tulisInfoModel(); muatTanam(); muatAcuan(); }
+}
+
+async function tulisInfoModel(){
+  try {
+    const m = (await ambil("/status")).model;
+    document.getElementById("infoModelK").innerHTML = m && m.ada
+      ? 'Aktif: <b>' + m.label + '</b>, versi ' + m.versi + (m.final ? '' : ' <span class="lencana k4" style="font-size:11px">uji coba</span>')
+      : 'Belum aktif' + (m && m.galat ? ': ' + m.galat : '') + '.';
+    document.getElementById("tombolUlang").disabled = !(m && m.ada);
+  } catch(e){}
+}
+async function klasifikasiUlang(){
+  const t = document.getElementById("tombolUlang"), p = document.getElementById("pesanUlang");
+  t.disabled = true; p.textContent = "sedang mengklasifikasi, tunggu sebentar...";
+  const {kode, j} = await kirimJson("/klasifikasi_ulang", {n: 20});
+  p.textContent = kode === 200 ? j.foto + " foto selesai dalam " + j.detik + " detik." : "Gagal: " + (j.galat || kode);
+  t.disabled = false; data = null; segarkan();
+}
+
+// ----- kelola foto dan sampah -----
+let pilihK = new Set(), pilihS = new Set();
+async function muatKelola(){
+  try {
+    const semua = await ambil("/riwayat?n=500");
+    const ada = new Set(semua.map(r => r.nama)); pilihK = new Set([...pilihK].filter(n => ada.has(n)));
+    document.getElementById("jmlKelola").textContent = semua.length + " foto";
+    document.getElementById("daftarKelola").innerHTML = semua.map(r =>
+      '<tr><td style="width:28px"><input type="checkbox" class="cbk" data-nama="' + r.nama + '"' + (pilihK.has(r.nama) ? " checked" : "") + '></td><td>' + tgl(r.waktu) +
+      '</td><td>' + r.sesi + '</td><td class="kecil">' + r.pot_terbaca + '/' + r.pot_harap + '</td></tr>').join("") || '<tr><td class="kecil">Belum ada foto.</td></tr>';
+    document.querySelectorAll(".cbk").forEach(k => k.onchange = () => { k.checked ? pilihK.add(k.dataset.nama) : pilihK.delete(k.dataset.nama); tombolK(); });
+    tombolK();
+    const r = await fetch(API + "/sampah", {cache: "no-store"});
+    const sampah = r.ok ? await r.json() : [];
+    const adaS = new Set(sampah.map(x => x.nama)); pilihS = new Set([...pilihS].filter(n => adaS.has(n)));
+    document.getElementById("jmlSampahK").textContent = sampah.length + " foto";
+    document.getElementById("daftarSampahK").innerHTML = sampah.map(x =>
+      '<tr><td style="width:28px"><input type="checkbox" class="ks" data-nama="' + x.nama + '"' + (pilihS.has(x.nama) ? " checked" : "") + '></td><td>' + tgl(x.waktu) +
+      '</td><td>' + x.sesi + '</td><td class="kecil">' + x.ukuran_kb + ' KB</td></tr>').join("") || '<tr><td class="kecil">Sampah kosong.</td></tr>';
+    document.querySelectorAll(".ks").forEach(k => k.onchange = () => { k.checked ? pilihS.add(k.dataset.nama) : pilihS.delete(k.dataset.nama); document.getElementById("tombolPulihK").disabled = !pilihS.size; });
+    document.getElementById("tombolPulihK").disabled = !pilihS.size;
+  } catch(e){}
+}
+function unduhK(jenis){
+  if (!pilihK.size) return;
+  const n = [...pilihK];
+  if (n.length > 200){ document.getElementById("pesanKelola").textContent = "Paling banyak 200 foto sekali unduh."; return; }
+  window.location.href = API + "/unduh_zip?jenis=" + jenis + "&nama=" + encodeURIComponent(n.join(","));
+  document.getElementById("pesanKelola").textContent = "Menyiapkan zip " + n.length + " foto... unduhan mulai sebentar lagi.";
+}
+async function prosesUlangK(){
+  const n = [...pilihK], pesan = document.getElementById("pesanKelola");
+  if (!n.length) return;
+  pesan.textContent = "Memproses ulang " + n.length + " foto...";
+  let ok = 0;
+  for (let i = 0; i < n.length; i += 10){
+    const {kode, j} = await kirimJson("/proses_ulang", {nama: n.slice(i, i + 10)});
+    if (kode === 401){ cekMasuk(); return; }
+    if (kode === 200) ok += j.hasil.filter(h => !h.galat).length;
+    pesan.textContent = "Memproses ulang... " + Math.min(i + 10, n.length) + "/" + n.length;
+  }
+  pesan.textContent = ok + " foto diproses ulang dengan letak pot terbaru.";
+  muatKelola(); segarkan();
+}
+
+// ================= letak pot kamera (acuan manual) =================
+async function muatAcuan(){
+  try {
+    const a = await ambil("/acuan");
+    document.getElementById("ketAcuan").textContent = a.manual ? "tetap: tanda manual" : a.ada ? "otomatis (dari foto lengkap terakhir)" : "otomatis";
+  } catch(e){}
+}
+async function unduhAsliTerbaru(){
+  const pesan = document.getElementById("pesanAcuan");
+  try {
+    const t = await ambil("/terbaru");
+    if (!t || !t.nama) throw 0;
+    window.location.href = API + "/asli/" + encodeURIComponent(t.nama);
+    pesan.textContent = "Mengunduh " + t.nama;
+  } catch(e){ pesan.textContent = "Belum ada foto."; }
+}
+async function pasangAcuan(){
+  const f = document.getElementById("berkasAcuan").files[0], pesan = document.getElementById("pesanAcuan");
+  if (!f){ pesan.textContent = "Pilih file .json dulu."; return; }
+  let teks, k;
+  try {
+    k = JSON.parse(await f.text());
+    if (!k.lebar || !k.tinggi || !Array.isArray(k.pot) || k.pot.length !== 32) throw new Error("harus berisi 32 pot");
+    const pot = k.pot.slice().sort((a, b) => a.no - b.no);
+    teks = k.lebar + "," + k.tinggi + "|" + pot.map(p => [p.x, p.y, p.sisi, p.baris].map(v => Math.round(v)).join(",")).join("|");
+  } catch(e){ pesan.textContent = "File tidak bisa dipakai: " + e.message; return; }
+  const {kode, j} = await kirimJson("/acuan", {koordinat: teks, foto: k.foto_acuan || ""});
+  if (kode === 401){ cekMasuk(); return; }
+  if (kode !== 200){ pesan.textContent = j.galat || ("gagal (" + kode + ")"); return; }
+  pesan.textContent = "Letak pot tersimpan. Memproses ulang foto terbaru...";
+  muatAcuan();
+  try {
+    const t = await ambil("/terbaru");
+    if (t && t.nama){
+      const r = await kirimJson("/proses_ulang", {nama: [t.nama]});
+      const h = r.j.hasil && r.j.hasil[0];
+      pesan.textContent = h && h.sumber === "manual" ? "Selesai. Foto terbaru sudah memakai letak baru; cek di Dasbor."
+        : "Letak tersimpan, tetapi ukuran foto terbaru tidak cocok dengan file ini. Pastikan file dibuat dari foto kamera Raspberry yang sama.";
+      segarkan();
+    } else pesan.textContent = "Letak pot tersimpan.";
+  } catch(e){}
+}
+async function lepasAcuan(){
+  const {kode} = await kirimJson("/acuan", {lepas: true});
+  if (kode === 401){ cekMasuk(); return; }
+  document.getElementById("pesanAcuan").textContent = kode === 200 ? "Kembali ke deteksi otomatis." : "gagal";
+  muatAcuan();
+}
+
+function tombolK(){
+  const t = document.getElementById("tombolHapusK");
+  document.querySelectorAll(".aksiK").forEach(b => b.disabled = !pilihK.size);
+  t.disabled = !pilihK.size; t.textContent = pilihK.size ? "Pindah " + pilihK.size + " foto ke Sampah" : "Pindah ke Sampah";
+  const n = document.querySelectorAll(".cbk").length;
+  document.getElementById("semuaKelola").checked = n > 0 && pilihK.size === n;
+}
+function pilihSemuaKelola(ya){
+  document.querySelectorAll(".cbk").forEach(k => { k.checked = ya; ya ? pilihK.add(k.dataset.nama) : pilihK.delete(k.dataset.nama); });
+  tombolK();
+}
+async function hapusKelola(){
+  if (!pilihK.size || !confirm("Pindahkan " + pilihK.size + " foto ke Sampah? Foto yang sama di Raspberry juga ikut dipindah ke Sampah.")) return;
+  const {kode, j} = await kirimJson("/hapus", {nama: [...pilihK]});
+  document.getElementById("pesanKelola").textContent = kode === 200 ? j.jumlah + " foto dipindah ke Sampah. Raspberry menyusul dalam ±10 detik." : "Gagal: " + (j.galat || kode);
+  pilihK.clear(); data = null; ikutiTerbaru = true; muatKelola(); segarkan();
+}
+async function pulihkanK(){
+  const {kode, j} = await kirimJson("/pulihkan", {nama: [...pilihS]});
+  document.getElementById("pesanSampahK").textContent = kode === 200 ? j.jumlah + " foto dikembalikan." : "Gagal: " + (j.galat || kode);
+  pilihS.clear(); muatKelola(); segarkan();
+}
+async function kosongkanK(){
+  if (!confirm("Hapus PERMANEN semua foto di Sampah VPS? Tidak bisa dikembalikan.")) return;
+  const {kode, j} = await kirimJson("/kosongkan");
+  document.getElementById("pesanSampahK").textContent = kode === 200 ? j.jumlah + " foto dihapus permanen dari VPS." : "Gagal: " + (j.galat || kode);
+  muatKelola();
+}
+
+async function masuk(){
+  const p = document.getElementById("pesanMasuk");
+  p.textContent = "memeriksa...";
+  const {kode, j} = await kirimJson("/masuk", {sandi: document.getElementById("sandi").value});
+  document.getElementById("sandi").value = "";
+  if (kode === 200){ p.textContent = ""; cekMasuk(); }
+  else p.textContent = j.galat || ("gagal (" + kode + ")");
+}
+async function keluar(){ await kirimJson("/keluar"); cekMasuk(); }
+
+async function putarKamera(awal){
+  clearTimeout(putaranKamera);
+  if (tab !== "kamera") return;
+  try {
+    const r = await fetch(API + "/kamera", {cache: "no-store"});
+    if (r.status === 401){ cekMasuk(); return; }
+    tulisKamera(await r.json(), awal);
+    const daftar = await (await fetch(API + "/perintah", {cache: "no-store"})).json();
+    tulisPerintah(daftar);
+    if (adaPratinjau){ document.getElementById("pratinjau").src = API + "/pratinjau.jpg?t=" + Date.now(); }
+  } catch(e){}
+  putaranKamera = setTimeout(() => putarKamera(false), 2500);
+}
+let adaPratinjau = false;
+function tampilPratinjau(ada, pesan){
+  document.getElementById("pratinjau").hidden = !ada;
+  const t = document.getElementById("tanpaPratinjau");
+  t.hidden = ada; if (pesan) t.textContent = pesan;
+}
+document.getElementById("pratinjau").addEventListener("load", () => tampilPratinjau(true));
+document.getElementById("pratinjau").addEventListener("error", e => { e.target.removeAttribute("src"); tampilPratinjau(false); });
+
+function tulisKamera(k, awal){
+  const kd = k.keadaan || {}, km = kd.kamera || {}, jd = kd.jadwal || {}, kr = kd.kirim || {};
+  const on = k.online;
+  const kenal = !!k.keadaan;
+  document.getElementById("statusPi").innerHTML =
+    '<span class="chip"><span class="titik ' + (on ? "t-ok" : "t-bad") + '"></span>Raspberry <b>' + (on ? "tersambung" : "tidak tersambung") + '</b>' + (k.umur_detik != null ? " (" + lalu(k.umur_detik) + ")" : "") + '</span>' +
+    (kenal ? '<span class="chip"><span class="titik ' + (km.siap ? "t-ok" : "t-bad") + '"></span>Kamera <b>' + (km.siap ? "siap" : "belum siap") + '</b></span>' +
+      '<span class="chip"><span class="titik ' + (jd.aktif ? "t-ok" : "t-off") + '"></span>Jadwal <b>' + (jd.aktif ? "aktif" : "mati") + '</b>' + (jd.berikutnya ? " · berikutnya " + jd.berikutnya.slice(11) : "") + '</span>' +
+      (kr.antre ? '<span class="chip">Menunggu dikirim <b>' + kr.antre + '</b></span>' : '') : '');
+  let al = "";
+  if (!k.terakhir) al = '<div class="alarm"><b>Raspberry belum melapor.</b> Pastikan Raspberry menyala dan tersambung ke internet. Perintah akan menunggu sampai Raspberry tersambung.</div>';
+  else if (!on) al = '<div class="alarm"><b>Raspberry tidak melapor sejak ' + lalu(k.umur_detik) + '.</b> Periksa listrik dan internet Raspberry. Perintah akan menunggu sampai tersambung lagi.</div>';
+  else if (!km.siap) al = '<div class="alarm"><b>Kamera belum siap:</b> ' + (km.pesan || "") + '</div>';
+  if (kr.galat) al += '<div class="pita">Pengiriman foto bermasalah: ' + kr.galat + '</div>';
+  document.getElementById("alarmPi").innerHTML = al;
+  // Selama Raspberry tersambung, halaman tetap meminta /pratinjau.jpg:
+  // permintaan itulah yang menyuruh Raspberry mulai mengirim gambar.
+  adaPratinjau = on && km.siap !== false;
+  if (!on) tampilPratinjau(false, "Raspberry tidak tersambung, jadi belum ada gambar kamera.");
+  else if (km.siap === false) tampilPratinjau(false, "Kamera belum siap.");
+  else if (!k.ada_pratinjau) tampilPratinjau(false, "Menunggu gambar dari Raspberry (±10 detik)...");
+  document.getElementById("ketPratinjau").textContent = on && k.waktu_pratinjau ? tgl(k.waktu_pratinjau) : "";
+  document.getElementById("jadwalTunggu").hidden = !!kd.jadwal;
+  document.getElementById("jadwalIsi").hidden = !kd.jadwal;
+  document.getElementById("ketJadwal").textContent = jd.sekarang ? "jam Raspberry " + jd.sekarang.slice(11, 16) : "";
+  if ((awal || !jadwalDiubah) && jd.jam){
+    jamK = jd.jam.slice(); document.getElementById("aktifK").checked = !!jd.aktif; gambarJamK();
+  }
+}
+
+const NAMA_PERINTAH = {jepret: "Ambil foto", jadwal: "Ubah jadwal", hapus: "Pindah ke Sampah", pulihkan: "Kembalikan foto"};
+function tulisPerintah(d){
+  document.getElementById("perintah").innerHTML = d.map(p => {
+    const isi = p.jenis === "jepret" ? "sesi " + p.isi.sesi
+      : (p.jenis === "hapus" || p.jenis === "pulihkan") ? (p.isi.nama || []).length + " foto"
+      : (p.isi.aktif ? "aktif: " : "mati: ") + (p.isi.jam.join(", ") || "-");
+    return '<tr><td>' + tgl(p.dibuat) + '</td><td>' + NAMA_PERINTAH[p.jenis] + ' <span class="kecil">(' + isi + ')</span></td><td class="st-' + p.status + '">' + p.status + '</td><td class="kecil">' + (p.hasil || "") + '</td></tr>';
+  }).join("") || '<tr><td colspan="4" class="kecil">Belum ada perintah.</td></tr>';
+  const baru = d.find(p => p.jenis === "jepret" && p.status === "berhasil");
+  if (baru && baru.id > idTerakhirBerhasil){
+    if (idTerakhirBerhasil) setTimeout(segarkan, 15000);   // foto baru: perbarui dasbor setelah terkirim
+    idTerakhirBerhasil = baru.id;
+  }
+}
+
+async function jepret(){
+  const t = document.getElementById("tombolJepret"), p = document.getElementById("pesanJepret");
+  t.disabled = true; p.textContent = "mengirim perintah...";
+  const {kode, j} = await kirimJson("/perintah", {jenis: "jepret", sesi: document.getElementById("sesiK").value});
+  p.textContent = kode === 200 ? "Perintah terkirim. Lihat statusnya di tabel Perintah terakhir." : "Gagal: " + (j.galat || kode);
+  t.disabled = false; putarKamera(false);
+}
+
+function gambarJamK(){
+  jamK.sort();
+  document.getElementById("daftarJamK").innerHTML = jamK.length
+    ? jamK.map((x, i) => '<span class="jamitem">' + x + ' <button type="button" onclick="hapusJamK(' + i + ')">hapus</button></span>').join("")
+    : '<p class="kecil">Belum ada jam.</p>';
+}
+function ubahJadwal(){ jadwalDiubah = true; document.getElementById("pesanJadwal").textContent = "belum disimpan"; }
+function tambahJamK(){ const v = document.getElementById("jamBaruK").value; if (v && !jamK.includes(v)) jamK.push(v); gambarJamK(); ubahJadwal(); }
+function hapusJamK(i){ jamK.splice(i, 1); gambarJamK(); ubahJadwal(); }
+async function simpanJadwalK(){
+  const p = document.getElementById("pesanJadwal");
+  const {kode, j} = await kirimJson("/perintah", {jenis: "jadwal", aktif: document.getElementById("aktifK").checked, jam: jamK});
+  p.textContent = kode === 200 ? "Terkirim ke Raspberry. Berlaku setelah statusnya 'berhasil'." : "Gagal: " + (j.galat || kode);
+  if (kode === 200) setTimeout(() => { jadwalDiubah = false; }, 15000);
+  putarKamera(false);
+}
+
+if (location.hash === "#kamera") bukaTab("kamera");
+// cek login diam-diam supaya tautan unduh di Dasbor langsung muncul
+(async () => { try { const s = await ambil("/saya"); if (s.masuk){ sudahMasuk = true; if (data) tulisFoto(); tulisRiwayat(); } } catch(e){} })();
+</script>
+</body>
+</html>

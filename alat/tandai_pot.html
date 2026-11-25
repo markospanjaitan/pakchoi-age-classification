@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tandai Pot Manual</title>
+<style>
+:root{--hijau:#2f7d4f;--tua:#24502f;--krem:#f4f2ea;--garis:#e3e0d5;--redup:#6f756c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--krem);color:#1f2420;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:var(--tua);color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:19px;font-weight:600}
+header p{margin:2px 0 0;font-size:13px;opacity:.85}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;padding:14px;max-width:1500px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.kartu{background:#fff;border:1px solid var(--garis);border-radius:10px;padding:14px}
+h2{font-size:15px;margin:0 0 8px;font-weight:600}
+#wadah{position:relative;background:#222;border-radius:8px;overflow:hidden;min-height:300px;display:flex;align-items:center;justify-content:center}
+#kanvas{display:block;max-width:100%;cursor:crosshair;touch-action:none}
+#kosong{color:#ccc;text-align:center;padding:40px;font-size:15px}
+#lup{position:absolute;right:10px;top:10px;width:180px;height:180px;border:3px solid #fff;border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,.5);pointer-events:none;display:none}
+button,label.tombol{background:#fff;border:1px solid var(--garis);border-radius:6px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;display:inline-block}
+button.utama,label.utama{background:var(--hijau);color:#fff;border-color:var(--hijau);font-weight:500}
+button:disabled{opacity:.5;cursor:default}
+.baris{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.langkah{padding:9px 11px;border-radius:7px;background:#f6f5ef;margin-bottom:8px;font-size:13px;border-left:4px solid #ccc}
+.langkah.aktif{background:#e8f3ea;border-left-color:var(--hijau)}
+.langkah.selesai{border-left-color:#8bc49c;color:var(--redup)}
+.besar{font-size:28px;font-weight:700;color:var(--hijau);line-height:1.1}
+.denah{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-top:8px}
+.denah div{font-size:11px;text-align:center;padding:4px 0;border-radius:4px;background:#ecebe4;color:#888;font-weight:600}
+.denah div.ok{background:#bfe3c4;color:#24502f}
+.denah div.next{background:var(--hijau);color:#fff}
+textarea{width:100%;height:110px;font:12px Consolas,monospace;border:1px solid var(--garis);border-radius:6px;padding:6px}
+.kecil{font-size:12.5px;color:var(--redup)}
+input[type=number]{width:70px;padding:5px;border:1px solid var(--garis);border-radius:6px;font:inherit}
+.pita{background:#fdf6e3;border-left:4px solid #d9a441;color:#7a5410;padding:8px 10px;font-size:12.5px;border-radius:4px;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Tandai Pot Manual</h1>
+  <p>Untuk foto yang pot-nya tertutup daun (misalnya kelas 4). Hasilnya koordinat.json untuk potong.py.</p>
+</header>
+<main>
+  <div class="kartu">
+    <div class="baris">
+      <label class="tombol utama">Pilih foto rak<input type="file" id="berkas" accept="image/*" hidden></label>
+      <label class="tombol">Muat koordinat.json<input type="file" id="berkasJson" accept=".json,application/json" hidden></label>
+      <span class="kecil" id="namaFoto">Foto tidak diunggah ke mana pun, hanya dibuka di browser ini.</span>
+    </div>
+    <div id="wadah">
+      <div id="kosong">Pilih foto rak dari folder foto_rak<br><span class="kecil" style="color:#aaa">atau seret fotonya ke sini</span></div>
+      <canvas id="kanvas" hidden></canvas>
+      <canvas id="lup" width="180" height="180"></canvas>
+    </div>
+    <p class="kecil" style="margin:8px 0 0">Klik = tandai titik. Seret titik = pindahkan. <b>Shift + seret</b> = geser semua titik sekaligus (untuk foto kedua yang kameranya sedikit bergeser). Ctrl + Z = batal.</p>
+  </div>
+
+  <div>
+    <div class="kartu">
+      <h2>Langkah</h2>
+      <div class="langkah" id="l1"><b>1. Ukur satu net pot.</b> Klik tepi kiri lalu tepi kanan satu lubang/net pot yang terlihat jelas.<div id="infoUkur" class="kecil"></div></div>
+      <div class="langkah" id="l2"><b>2. Tandai pot.</b>
+        <div style="background:#fff;border:1px solid var(--garis);border-radius:6px;padding:8px;margin:6px 0">
+          <b>Cara cepat (disarankan):</b> klik pot sudut saja, sisanya dihitung otomatis.<br>
+          <select id="susunan" style="margin:6px 0;padding:4px;font:inherit;font-size:12.5px">
+            <option value="2">2 bak berdampingan, tiap bak 4 × 4</option>
+            <option value="1">1 bak / 1 rak, 8 × 4</option>
+          </select>
+          <button class="utama" onclick="mulaiSudut()">Isi dari sudut</button>
+          <div id="infoSudut" class="kecil" style="margin-top:4px"></div>
+        </div>
+        <b>Cara manual:</b> klik tengah tiap pot, urut dari kiri atas ke kanan, baris demi baris (01–08, lalu 09–16, dst.). Kalau pot tertutup daun, klik tempat pangkal batang tanaman.
+        <div style="margin-top:6px">Berikutnya: <span class="besar" id="berikut">01</span></div>
+        <div class="denah" id="denah"></div>
+      </div>
+      <div class="langkah" id="l3"><b>3. Salin hasilnya</b> ke berkas koordinat.json di D:\dataset_pakcoy.</div>
+      <div class="baris">
+        <button onclick="batal()">Batal terakhir</button>
+        <button onclick="ukurUlang()">Ukur ulang</button>
+        <button onclick="hapusSemua()">Hapus semua titik</button>
+      </div>
+      <div class="baris kecil">Sisi kotak = <input type="number" id="kali" value="2.3" step="0.1" min="1" max="5"> × garis tengah pot</div>
+      <div class="pita">Gunakan foto <b>asli dari Raspberry</b> (3840 × 2160), bukan foto yang dikirim lewat chat atau WhatsApp.</div>
+    </div>
+
+    <div class="kartu" style="margin-top:14px">
+      <h2>Hasil: koordinat.json</h2>
+      <textarea id="hasil" readonly placeholder="Akan terisi setelah 32 pot ditandai."></textarea>
+      <div class="baris">
+        <button class="utama" id="tombolSalin" onclick="salin()" disabled>Salin</button>
+        <button id="tombolUnduh" onclick="unduh()" disabled>Unduh</button>
+        <span class="kecil" id="pesan"></span>
+      </div>
+      <p class="kecil" style="margin:0">Kalau Unduh tidak jalan: klik <b>Salin</b>, buka CMD di D:\dataset_pakcoy, ketik <code>notepad koordinat.json</code>, hapus isinya, tempel (Ctrl + V), lalu simpan.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+const JUMLAH = 32, KOLOM = 8;
+const kanvas = document.getElementById("kanvas"), g = kanvas.getContext("2d");
+const lup = document.getElementById("lup"), gl = lup.getContext("2d");
+let foto = null, namaFoto = "", W = 0, H = 0, skala = 1;
+let ukur = [], garisTengah = 0, titik = [];   // titik: {x, y} dalam koordinat foto asli
+let seret = null, seretSemua = null;
+let sudut = null;
+const NAMA_SUDUT = ["pot KIRI ATAS", "pot KANAN ATAS", "pot KANAN BAWAH", "pot KIRI BAWAH"];
+function jumlahBak(){ return +document.getElementById("susunan").value; }
+function mulaiSudut(){
+  if (!foto){ alert("Pilih foto dulu."); return; }
+  if (!garisTengah){ alert("Ukur satu net pot dulu (langkah 1)."); return; }
+  sudut = []; titik = []; gambar();
+}
+function petunjukSudut(){
+  if (!sudut) return "";
+  const nb = jumlahBak(), i = sudut.length;
+  const bak = nb === 2 ? (i < 4 ? "Bak KIRI" : "Bak KANAN") + ": " : "";
+  return '<b style="color:#1f5fbf">Klik ' + bak + NAMA_SUDUT[i % 4] + '</b> (' + (i + 1) + ' dari ' + nb * 4 + ')';
+}
+function isiDariSudut(){
+  const nb = jumlahBak(), kol = KOLOM / nb, bar = JUMLAH / KOLOM;
+  const hasil = [];
+  for (let r = 0; r < bar; r++)
+    for (let b = 0; b < nb; b++){
+      const [A, B, C, D] = sudut.slice(b * 4, b * 4 + 4);
+      for (let c = 0; c < kol; c++){
+        const u = c / (kol - 1), v = r / (bar - 1);
+        hasil.push({x: (1-u)*(1-v)*A.x + u*(1-v)*B.x + u*v*C.x + (1-u)*v*D.x,
+                    y: (1-u)*(1-v)*A.y + u*(1-v)*B.y + u*v*C.y + (1-u)*v*D.y});
+      }
+    }
+  titik = hasil; sudut = null;
+  document.getElementById("pesan").textContent = "32 pot terisi. Seret titik yang meleset, lalu Salin.";
+}
+
+function bukaFoto(file){
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const im = new Image();
+  im.onload = () => {
+    foto = im; namaFoto = file.name; W = im.naturalWidth; H = im.naturalHeight;
+    document.getElementById("kosong").hidden = true; kanvas.hidden = false;
+    document.getElementById("namaFoto").textContent = file.name + " · " + W + " × " + H + (W < 3000 ? " · ⚠ resolusi kecil, pakai foto asli dari Raspberry" : "");
+    ubahUkuran(); gambar();
+  };
+  im.src = url;
+}
+document.getElementById("berkas").onchange = e => bukaFoto(e.target.files[0]);
+const wadah = document.getElementById("wadah");
+wadah.addEventListener("dragover", e => e.preventDefault());
+wadah.addEventListener("drop", e => { e.preventDefault(); bukaFoto(e.dataTransfer.files[0]); });
+
+document.getElementById("berkasJson").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const k = JSON.parse(await f.text());
+    const s = W ? W / k.lebar : 1;
+    titik = k.pot.sort((a, b) => a.no - b.no).map(p => ({x: (p.x + p.sisi / 2) * s, y: (p.y + p.sisi / 2) * s}));
+    const kali = +document.getElementById("kali").value || 2.3;
+    garisTengah = k.pot.reduce((a, p) => a + p.sisi, 0) / k.pot.length / kali * s;
+    ukur = [];
+    document.getElementById("pesan").textContent = "koordinat dimuat; geser dengan Shift + seret kalau perlu";
+    gambar();
+  } catch(err){ document.getElementById("pesan").textContent = "berkas json tidak bisa dibaca"; }
+};
+
+function ubahUkuran(){
+  if (!foto) return;
+  const lebar = wadah.clientWidth;
+  skala = lebar / W;
+  kanvas.width = Math.round(W * skala); kanvas.height = Math.round(H * skala);
+}
+window.addEventListener("resize", () => { ubahUkuran(); gambar(); });
+
+function sisi(){ return (+document.getElementById("kali").value || 2.3) * garisTengah; }
+document.getElementById("kali").oninput = gambar;
+
+function gambar(){
+  if (!foto) { tulisPanel(); return; }
+  g.drawImage(foto, 0, 0, kanvas.width, kanvas.height);
+  // ukuran
+  g.strokeStyle = "#ffd54a"; g.fillStyle = "#ffd54a"; g.lineWidth = 2;
+  ukur.forEach(p => { g.beginPath(); g.arc(p.x * skala, p.y * skala, 4, 0, 7); g.fill(); });
+  if (ukur.length === 2){ g.beginPath(); g.moveTo(ukur[0].x * skala, ukur[0].y * skala); g.lineTo(ukur[1].x * skala, ukur[1].y * skala); g.stroke(); }
+  (sudut || []).forEach((p, i) => {
+    g.fillStyle = "#1f5fbf"; g.beginPath(); g.arc(p.x * skala, p.y * skala, 7, 0, 7); g.fill();
+    g.fillStyle = "#fff"; g.font = "bold 11px system-ui"; g.fillText(String(i + 1), p.x * skala - 3, p.y * skala + 4);
+  });
+  // kotak dan titik
+  const s = sisi() * skala;
+  titik.forEach((p, i) => {
+    const x = p.x * skala, y = p.y * skala;
+    if (garisTengah){
+      g.strokeStyle = "rgba(0,230,120,.95)"; g.lineWidth = 2; g.strokeRect(x - s / 2, y - s / 2, s, s);
+      g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, garisTengah * skala / 2, 0, 7); g.stroke();
+    }
+    g.fillStyle = "#e0402f"; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill();
+    g.font = "bold 13px system-ui"; const t = String(i + 1).padStart(2, "0");
+    g.fillStyle = "rgba(0,0,0,.75)"; g.fillRect(x - s / 2, y - s / 2, 24, 17);
+    g.fillStyle = "#fff"; g.fillText(t, x - s / 2 + 3, y - s / 2 + 13);
+  });
+  tulisPanel();
+}
+
+function tulisPanel(){
+  const tahap = !garisTengah ? 1 : titik.length < JUMLAH ? 2 : 3;
+  ["l1","l2","l3"].forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.className = "langkah" + (i + 1 === tahap ? " aktif" : i + 1 < tahap ? " selesai" : "");
+  });
+  document.getElementById("infoUkur").textContent = garisTengah ? "Garis tengah pot: " + Math.round(garisTengah) + " piksel → sisi kotak " + Math.round(sisi()) + " piksel" : (ukur.length === 1 ? "klik tepi kanannya" : "");
+  document.getElementById("berikut").textContent = titik.length < JUMLAH ? String(titik.length + 1).padStart(2, "0") : "selesai ✓";
+  document.getElementById("infoSudut").innerHTML = petunjukSudut();
+  let h = ""; for (let i = 0; i < JUMLAH; i++) h += '<div class="' + (i < titik.length ? "ok" : i === titik.length ? "next" : "") + '">' + String(i + 1).padStart(2, "0") + '</div>';
+  document.getElementById("denah").innerHTML = h;
+  const siap = garisTengah && titik.length === JUMLAH;
+  document.getElementById("tombolSalin").disabled = !siap; document.getElementById("tombolUnduh").disabled = !siap;
+  document.getElementById("hasil").value = siap ? JSON.stringify(hasilJson(), null, 1) : "";
+}
+
+function hasilJson(){
+  const s = sisi();
+  return {foto_acuan: namaFoto, lebar: W, tinggi: H, manual: true, pot: titik.map((p, i) => ({
+    no: i + 1, baris: Math.floor(i / KOLOM) + 1, x: Math.round(p.x - s / 2), y: Math.round(p.y - s / 2), sisi: Math.round(s)}))};
+}
+
+function posisi(e){
+  const r = kanvas.getBoundingClientRect();
+  return {x: (e.clientX - r.left) / skala, y: (e.clientY - r.top) / skala, sx: e.clientX - r.left, sy: e.clientY - r.top};
+}
+function dekat(p){
+  for (let i = titik.length - 1; i >= 0; i--)
+    if (Math.hypot((titik[i].x - p.x) * skala, (titik[i].y - p.y) * skala) < 10) return i;
+  return -1;
+}
+kanvas.addEventListener("pointerdown", e => {
+  if (!foto) return;
+  const p = posisi(e);
+  if (e.shiftKey && titik.length){ seretSemua = {x: p.x, y: p.y, awal: titik.map(t => ({...t}))}; kanvas.setPointerCapture(e.pointerId); return; }
+  const i = dekat(p);
+  if (i >= 0){ seret = i; kanvas.setPointerCapture(e.pointerId); return; }
+  if (!garisTengah){
+    ukur.push({x: p.x, y: p.y});
+    if (ukur.length === 2) garisTengah = Math.hypot(ukur[1].x - ukur[0].x, ukur[1].y - ukur[0].y);
+  } else if (sudut){
+    sudut.push({x: p.x, y: p.y});
+    if (sudut.length === jumlahBak() * 4) isiDariSudut();
+  } else if (titik.length < JUMLAH){
+    titik.push({x: p.x, y: p.y});
+  }
+  gambar();
+});
+kanvas.addEventListener("pointermove", e => {
+  if (!foto) return;
+  const p = posisi(e);
+  if (seret !== null){ titik[seret] = {x: p.x, y: p.y}; gambar(); }
+  else if (seretSemua){ const dx = p.x - seretSemua.x, dy = p.y - seretSemua.y; titik = seretSemua.awal.map(t => ({x: t.x + dx, y: t.y + dy})); gambar(); }
+  // kaca pembesar
+  lup.style.display = "block";
+  lup.style.left = (p.sx > kanvas.width - 220 ? 10 : kanvas.width - 190) + "px"; lup.style.right = "auto";
+  const z = 60;
+  gl.clearRect(0, 0, 180, 180);
+  gl.save(); gl.beginPath(); gl.arc(90, 90, 90, 0, 7); gl.clip();
+  gl.drawImage(foto, p.x - z, p.y - z, z * 2, z * 2, 0, 0, 180, 180);
+  gl.strokeStyle = "#ff3b30"; gl.lineWidth = 1.5;
+  gl.beginPath(); gl.moveTo(90, 70); gl.lineTo(90, 110); gl.moveTo(70, 90); gl.lineTo(110, 90); gl.stroke();
+  gl.restore();
+});
+kanvas.addEventListener("pointerup", () => { seret = null; seretSemua = null; });
+kanvas.addEventListener("pointerleave", () => { lup.style.display = "none"; });
+
+function batal(){ if (sudut){ if (sudut.length) sudut.pop(); else sudut = null; gambar(); return; } if (titik.length) titik.pop(); else if (garisTengah){ garisTengah = 0; ukur = []; } else ukur.pop(); gambar(); }
+function ukurUlang(){ garisTengah = 0; ukur = []; gambar(); }
+function hapusSemua(){ titik = []; sudut = null; gambar(); }
+document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "z"){ e.preventDefault(); batal(); } });
+
+async function salin(){
+  const t = document.getElementById("hasil").value;
+  try { await navigator.clipboard.writeText(t); document.getElementById("pesan").textContent = "tersalin ✓"; }
+  catch(e){ const ta = document.getElementById("hasil"); ta.focus(); ta.select(); document.getElementById("pesan").textContent = "tekan Ctrl + C"; }
+}
+function unduh(){
+  try {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([document.getElementById("hasil").value], {type: "application/json"}));
+    a.download = "koordinat.json"; document.body.appendChild(a); a.click(); a.remove();
+    document.getElementById("pesan").textContent = "kalau tidak ada yang terunduh, pakai Salin";
+  } catch(e){ document.getElementById("pesan").textContent = "pakai Salin"; }
+}
+tulisPanel();
+</script>
+</body>
+</html>

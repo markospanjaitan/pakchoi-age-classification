@@ -1,0 +1,12 @@
+    # --- rak pakcoy (tempel di dalam blok server yang ada "listen 443") ---
+    location = /rak { return 301 /rak/; }
+    location ^~ /rak/ {
+        alias /var/www/rak-pakcoy/;
+        index index.html;
+    }
+    location ^~ /api/rak/ {
+        client_max_body_size 25m;
+        proxy_read_timeout 120s;
+        proxy_pass http://127.0.0.1:8200/;
+    }
+    # --- akhir rak pakcoy ---

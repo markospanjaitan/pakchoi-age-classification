@@ -1,0 +1,15 @@
+[Unit]
+Description=Penerima foto rak pakcoy (halaman /rak/)
+After=network.target
+
+[Service]
+User=rakpakcoy
+WorkingDirectory=/opt/rak-pakcoy
+EnvironmentFile=/opt/rak-pakcoy/.env
+Environment=RAK_DATA=/opt/rak-pakcoy/data
+ExecStart=/opt/rak-pakcoy/venv/bin/python /opt/rak-pakcoy/server.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
